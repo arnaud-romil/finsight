@@ -68,12 +68,12 @@ class FinsightApplicationTests {
         }
 
         @Test
-        void flywayInsertsSevenInitialSymbols() {
+        void flywayInsertsInitialSymbols() {
                 Integer symbolCount = jdbcTemplate.queryForObject(
                                 "SELECT COUNT(*) FROM symbol",
                                 Integer.class);
 
-                assertEquals(7, symbolCount);
+                assertEquals(8, symbolCount);
         }
 
         @Test
@@ -90,7 +90,7 @@ class FinsightApplicationTests {
         void retrievesAllSymbols() {
                 java.util.List<Symbol> symbols = symbolService.findAll();
 
-                assertEquals(7, symbols.size());
+                assertEquals(8, symbols.size());
                 assertEquals("C3M", symbols.getFirst().code());
                 assertEquals("PAEEM", symbols.getLast().code());
         }
