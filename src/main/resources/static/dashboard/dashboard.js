@@ -16,11 +16,12 @@ const elements = {
     empty: document.querySelector("#chartEmpty"),
     legend: document.querySelector("#legend"),
     ignored: document.querySelector("#ignoredSymbols"),
-    summaryBody: document.querySelector("#summaryBody")
+    summaryBody: document.querySelector("#summaryBody"),
+    importPricesButton: document.querySelector("#importPricesButton")
 };
 
-async function fetchJson(url) {
-    const response = await fetch(url, { headers: { Accept: "application/json" } });
+async function fetchJson(url, options = {}) {
+    const response = await fetch(url, { ...options, headers: { Accept: "application/json", ...(options.headers || {}) } });
     if (!response.ok) {
         let message = `Erreur HTTP ${response.status}`;
         try { message = (await response.json()).error || message; } catch (_) { }
@@ -243,9 +244,29 @@ function loadChartLibrary() {
     });
 }
 
+async function importPrices() {
+    try {
+        elements.importPricesButton.disabled = true;
+        setStatus("Import des cours en cours…");
+
+        const response = await fetchJson("/api/prices/import", {
+            method: "POST"
+        });
+
+        setStatus(response.message);
+        await loadSymbols();
+        await compare();
+    } catch (error) {
+        setStatus(error.message, true);
+    } finally {
+        elements.importPricesButton.disabled = false;
+    }
+}
+
 elements.symbolSearch.addEventListener("input", event => displaySymbolOptions(event.target.value));
 elements.compareButton.addEventListener("click", compare);
 elements.reloadButton.addEventListener("click", () => loadSymbols().then(() => compare()));
+elements.importPricesButton.addEventListener("click", importPrices);
 
 loadChartLibrary()
     .then(loadSymbols)
