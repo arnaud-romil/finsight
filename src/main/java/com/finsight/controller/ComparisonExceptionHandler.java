@@ -31,4 +31,11 @@ public class ComparisonExceptionHandler {
         return Map.of(ERROR_KEY, "Invalid value for parameter: " + exception.getName() + ". Expected type: "
                 + exception.getRequiredType().getSimpleName());
     }
+
+    @ExceptionHandler(SymbolPriceImportController.ImportUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public Map<String, String> handleImportUnavailable(
+            SymbolPriceImportController.ImportUnavailableException exception) {
+        return Map.of(ERROR_KEY, exception.getMessage());
+    }
 }
