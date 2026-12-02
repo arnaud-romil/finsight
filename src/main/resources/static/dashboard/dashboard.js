@@ -66,7 +66,26 @@ function toggleSymbol(id, selected) {
     selected ? state.selectedIds.add(id) : state.selectedIds.delete(id);
     elements.selectionCount.textContent = `${state.selectedIds.size} sélectionné${state.selectedIds.size > 1 ? "s" : ""}`;
     displaySymbolOptions(elements.symbolSearch.value);
+    updateChartEmptyState();
     setStatus("");
+}
+
+function updateChartEmptyState(seriesCount = null) {
+    const hasSelection = state.selectedIds.size > 0;
+
+    if (!hasSelection) {
+        elements.empty.textContent = "Sélectionnez au moins un instrument pour afficher le graphique.";
+        elements.empty.hidden = false;
+        return;
+    }
+
+    if (seriesCount !== null && seriesCount === 0) {
+        elements.empty.textContent = "Aucune donnée disponible pour les instruments sélectionnés sur cette période.";
+        elements.empty.hidden = false;
+        return;
+    }
+
+    elements.empty.hidden = true;
 }
 
 function escapeHtml(value) {
@@ -84,6 +103,7 @@ async function loadSymbols() {
         }
         elements.selectionCount.textContent = `${state.selectedIds.size} sélectionné${state.selectedIds.size > 1 ? "s" : ""}`;
         displaySymbolOptions();
+        updateChartEmptyState();
         setStatus("");
     } catch (error) {
         setStatus(error.message, true);
@@ -133,7 +153,7 @@ function render(response) {
     renderIgnored(response.ignoredSymbolIds, response.series);
     renderSummary(response.series);
 
-    elements.empty.hidden = response.series.length > 0;
+    updateChartEmptyState(response.series.length);
     if (response.series.length === 0) return;
 
     const context = elements.canvas.getContext("2d");
