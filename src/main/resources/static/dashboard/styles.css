@@ -257,6 +257,10 @@ button:disabled {
     border-radius: 12px;
 }
 
+.chart-empty[hidden] {
+    display: none;
+}
+
 .ignored {
     margin-top: 12px;
     color: var(--danger);
