@@ -4,11 +4,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.doThrow;
 
 import com.finsight.dto.CreateSymbolRequest;
 import com.finsight.dto.SymbolResponse;
 import com.finsight.model.Symbol;
 import com.finsight.service.SymbolAlreadyExistsException;
+import com.finsight.service.SymbolNotFoundException;
 import com.finsight.service.SymbolService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -64,5 +67,27 @@ class SymbolControllerTest {
 
         assertThatThrownBy(() -> controller.create(request))
                 .isInstanceOf(SymbolAlreadyExistsException.class);
+    }
+
+    @Test
+    void deletesSymbolAndReturnsNoContent() {
+        SymbolService symbolService = mock(SymbolService.class);
+        SymbolController controller = new SymbolController(symbolService);
+
+        ResponseEntity<Void> response = controller.delete(42L);
+
+        verify(symbolService).delete(42L);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(response.getBody()).isNull();
+    }
+
+    @Test
+    void propagatesSymbolNotFoundException() {
+        SymbolService symbolService = mock(SymbolService.class);
+        doThrow(new SymbolNotFoundException(404L)).when(symbolService).delete(404L);
+        SymbolController controller = new SymbolController(symbolService);
+
+        assertThatThrownBy(() -> controller.delete(404L))
+                .isInstanceOf(SymbolNotFoundException.class);
     }
 }

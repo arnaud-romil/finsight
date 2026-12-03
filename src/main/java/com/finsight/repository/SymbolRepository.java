@@ -1,14 +1,10 @@
 package com.finsight.repository;
 
 import com.finsight.model.Symbol;
-import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
-import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -66,29 +62,19 @@ public class SymbolRepository {
         return matches.stream().findFirst();
     }
 
+    public Optional<Symbol> findById(Long id) {
+        String sql = "SELECT id, code, name, country, exchange, currency, type, isin FROM symbol WHERE id = ?";
+        List<Symbol> matches = jdbcTemplate.query(sql, (rs, rowNum) -> mapSymbol(rs), id);
+        return matches.stream().findFirst();
+    }
+
     public Symbol save(Symbol symbol) {
-        String sql = "INSERT INTO symbol (code, name, country, exchange, currency, type, isin) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        KeyHolder keyHolder = new GeneratedKeyHolder();
+        String sql = "INSERT INTO symbol (code, name, country, exchange, currency, type, isin) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
 
-        jdbcTemplate.update(connection -> {
-            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-            statement.setString(1, symbol.code());
-            statement.setString(2, symbol.name());
-            statement.setString(3, symbol.country());
-            statement.setString(4, symbol.exchange());
-            statement.setString(5, symbol.currency());
-            statement.setString(6, symbol.type());
-            statement.setString(7, symbol.isin());
-            return statement;
-        }, keyHolder);
-
-        Number generatedId = keyHolder.getKey();
-        if (generatedId == null) {
-            throw new IllegalStateException("Could not obtain generated symbol id.");
-        }
-
-        return new Symbol(
-                generatedId.longValue(),
+        Long generatedId = jdbcTemplate.queryForObject(
+                sql,
+                (rs, rowNum) -> rs.getLong("id"),
                 symbol.code(),
                 symbol.name(),
                 symbol.country(),
@@ -96,6 +82,24 @@ public class SymbolRepository {
                 symbol.currency(),
                 symbol.type(),
                 symbol.isin());
+
+        if (generatedId == null) {
+            throw new IllegalStateException("Could not obtain generated symbol id.");
+        }
+
+        return new Symbol(
+                generatedId,
+                symbol.code(),
+                symbol.name(),
+                symbol.country(),
+                symbol.exchange(),
+                symbol.currency(),
+                symbol.type(),
+                symbol.isin());
+    }
+
+    public boolean deleteById(Long id) {
+        return jdbcTemplate.update("DELETE FROM symbol WHERE id = ?", id) == 1;
     }
 
     private Symbol mapSymbol(java.sql.ResultSet rs) throws java.sql.SQLException {

@@ -67,6 +67,22 @@ public class SymbolService {
         }
     }
 
+    public void delete(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Symbol id must not be null.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("Symbol id must be positive.");
+        }
+        if (symbolRepository.findById(id).isEmpty()) {
+            throw new SymbolNotFoundException(id);
+        }
+
+        if (!symbolRepository.deleteById(id)) {
+            throw new SymbolNotFoundException(id);
+        }
+    }
+
     private String normalize(String value) {
         return value == null ? "" : value.trim();
     }
