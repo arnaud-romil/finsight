@@ -313,6 +313,34 @@ class FinsightApplicationTests {
                                                 LocalDate.of(2024, 1, 1)));
         }
 
+        @Test
+        void deletingSymbolAlsoDeletesAssociatedPrices() {
+                Symbol symbol = symbolService.create(new com.finsight.dto.CreateSymbolRequest(
+                                "DELTEST", "Delete Test", "France", "PA", "EUR", "stock", "FRDELTEST001"));
+
+                jdbcTemplate.update(
+                                "INSERT INTO symbol_price (symbol_id, price_date, open, high, low, close, adjusted_close, volume) "
+                                                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                                symbol.id(),
+                                java.sql.Date.valueOf("2026-11-01"),
+                                new BigDecimal("10.00"),
+                                new BigDecimal("11.00"),
+                                new BigDecimal("9.00"),
+                                new BigDecimal("10.50"),
+                                new BigDecimal("10.50"),
+                                1000L);
+
+                symbolService.delete(symbol.id());
+
+                Integer remainingSymbols = jdbcTemplate.queryForObject(
+                                "SELECT COUNT(*) FROM symbol WHERE id = ?", Integer.class, symbol.id());
+                Integer remainingPrices = jdbcTemplate.queryForObject(
+                                "SELECT COUNT(*) FROM symbol_price WHERE symbol_id = ?", Integer.class, symbol.id());
+
+                assertEquals(0, remainingSymbols);
+                assertEquals(0, remainingPrices);
+        }
+
         @TestConfiguration(proxyBeanMethods = false)
         static class TestcontainersConfiguration {
 

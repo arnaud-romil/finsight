@@ -1,6 +1,7 @@
 package com.finsight.controller;
 
 import com.finsight.service.SymbolAlreadyExistsException;
+import com.finsight.service.SymbolNotFoundException;
 import java.util.Map;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -61,6 +62,12 @@ public class ComparisonExceptionHandler {
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public Map<String, String> handleImportUnavailable(
             SymbolPriceImportController.ImportUnavailableException exception) {
+        return Map.of(ERROR_KEY, exception.getMessage());
+    }
+
+    @ExceptionHandler(SymbolNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleSymbolNotFound(SymbolNotFoundException exception) {
         return Map.of(ERROR_KEY, exception.getMessage());
     }
 }
