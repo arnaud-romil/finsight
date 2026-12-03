@@ -39,7 +39,8 @@ class SymbolServiceTest {
         Symbol result = symbolService.create(request);
 
         assertThat(result).isEqualTo(saved);
-        verify(symbolRepository).save(new Symbol(null, "AAPL", "Apple", "United States", "NASDAQ", "USD", "stock", "US0378331005"));
+        verify(symbolRepository)
+                .save(new Symbol(null, "AAPL", "Apple", "United States", "NASDAQ", "USD", "stock", "US0378331005"));
     }
 
     @Test
