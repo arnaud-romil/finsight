@@ -1,13 +1,19 @@
 package com.finsight.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.finsight.dto.CreateSymbolRequest;
+import com.finsight.dto.SymbolResponse;
 import com.finsight.model.Symbol;
+import com.finsight.service.SymbolAlreadyExistsException;
 import com.finsight.service.SymbolService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 class SymbolControllerTest {
 
@@ -26,5 +32,37 @@ class SymbolControllerTest {
             assertThat(symbol.exchange()).isEqualTo("PA");
             assertThat(symbol.currency()).isEqualTo("USD");
         });
+    }
+
+    @Test
+    void createsSymbolAndReturnsCreatedResponse() {
+        SymbolService symbolService = mock(SymbolService.class);
+        CreateSymbolRequest request = new CreateSymbolRequest(
+                "AAPL", "Apple", "United States", "NASDAQ", "USD", "stock", "US0378331005");
+        Symbol created = new Symbol(42L, "AAPL", "Apple", "United States", "NASDAQ", "USD", "stock", "US0378331005");
+        when(symbolService.create(request)).thenReturn(created);
+
+        SymbolController controller = new SymbolController(symbolService);
+        ResponseEntity<SymbolResponse> response = controller.create(request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().id()).isEqualTo(42L);
+        assertThat(response.getBody().code()).isEqualTo("AAPL");
+        assertThat(response.getHeaders().getLocation()).isNotNull();
+    }
+
+    @Test
+    void propagatesSymbolAlreadyExistsException() {
+        SymbolService symbolService = mock(SymbolService.class);
+        CreateSymbolRequest request = new CreateSymbolRequest(
+                "AAPL", "Apple", "United States", "NASDAQ", "USD", "stock", "US0378331005");
+        when(symbolService.create(request)).thenThrow(
+                new SymbolAlreadyExistsException("A symbol with code 'AAPL' already exists."));
+
+        SymbolController controller = new SymbolController(symbolService);
+
+        assertThatThrownBy(() -> controller.create(request))
+                .isInstanceOf(SymbolAlreadyExistsException.class);
     }
 }
