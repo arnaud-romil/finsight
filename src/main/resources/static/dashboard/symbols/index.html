@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FinSight — Instruments</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+
+<body>
+    <nav class="app-nav" aria-label="Navigation principale">
+        <a class="brand" href="/dashboard/">FinSight</a>
+        <div class="nav-links">
+            <a class="active" href="/dashboard/symbols/" aria-current="page">Instruments</a>
+            <a href="/dashboard/">Comparaison base 100</a>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Bibliothèque</p>
+                <h1>Gestion des instruments</h1>
+                <p class="subtitle">Ajouter ou supprimer les symboles suivis par FinSight.</p>
+            </div>
+            <button id="openCreateButton" class="primary-button" type="button">Ajouter un instrument</button>
+        </header>
+
+        <section class="management-toolbar" aria-label="Recherche des instruments">
+            <input id="symbolSearch" type="search" placeholder="Rechercher par code, nom, ISIN…" autocomplete="off">
+            <span id="symbolCount" class="muted-count">0 instrument</span>
+        </section>
+
+        <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+        <section class="summary-card symbols-card" aria-labelledby="symbolsTitle">
+            <h2 id="symbolsTitle">Instruments configurés</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Nom</th>
+                            <th>Pays</th>
+                            <th>Bourse</th>
+                            <th>Devise</th>
+                            <th>Type</th>
+                            <th>ISIN</th>
+                            <th><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="symbolsBody">
+                        <tr>
+                            <td colspan="8" class="muted">Chargement des instruments…</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="createDialog" class="symbol-dialog">
+        <form id="createSymbolForm">
+            <div class="dialog-header">
+                <div>
+                    <p class="eyebrow">Nouvel instrument</p>
+                    <h2>Ajouter un symbole</h2>
+                </div>
+                <button id="closeDialogButton" class="icon-button" type="button" aria-label="Fermer">×</button>
+            </div>
+
+            <div class="form-grid">
+                <label>Code<input name="code" required maxlength="20" autocomplete="off"></label>
+                <label>Nom<input name="name" required maxlength="255"></label>
+                <label>Pays<input name="country" required maxlength="100"></label>
+                <label>Bourse<input name="exchange" required maxlength="20" autocomplete="off"></label>
+                <label>Devise<input name="currency" required maxlength="10" autocomplete="off"></label>
+                <label>Type<input name="type" required maxlength="50" placeholder="stock, ETF…"></label>
+                <label class="full-field">ISIN<input name="isin" required maxlength="12" autocomplete="off"></label>
+            </div>
+
+            <div class="dialog-actions">
+                <button id="cancelButton" class="secondary-button" type="button">Annuler</button>
+                <button id="createButton" class="primary-button" type="submit">Créer l’instrument</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="./symbols.js" defer></script>
+</body>
+
+</html>

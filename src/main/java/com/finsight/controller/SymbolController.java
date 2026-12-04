@@ -53,7 +53,10 @@ public class SymbolController {
                 symbol.id(),
                 symbol.code(),
                 symbol.name(),
+                symbol.country(),
                 symbol.exchange(),
-                symbol.currency());
+                symbol.currency(),
+                symbol.type(),
+                symbol.isin());
     }
 }
