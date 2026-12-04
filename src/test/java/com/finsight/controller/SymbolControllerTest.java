@@ -32,8 +32,11 @@ class SymbolControllerTest {
             assertThat(symbol.id()).isEqualTo(1L);
             assertThat(symbol.code()).isEqualTo("GOLD");
             assertThat(symbol.name()).isEqualTo("Gold");
+            assertThat(symbol.country()).isEqualTo("France");
             assertThat(symbol.exchange()).isEqualTo("PA");
             assertThat(symbol.currency()).isEqualTo("USD");
+            assertThat(symbol.type()).isEqualTo("ETF");
+            assertThat(symbol.isin()).isEqualTo("FR0001");
         });
     }
 
