@@ -34,10 +34,6 @@ public class SymbolController {
         this.symbolEvolutionService = symbolEvolutionService;
     }
 
-    public SymbolController(SymbolService symbolService) {
-        this(symbolService, null);
-    }
-
     @GetMapping
     public List<SymbolResponse> findAll() {
         return symbolService.findAll().stream()
