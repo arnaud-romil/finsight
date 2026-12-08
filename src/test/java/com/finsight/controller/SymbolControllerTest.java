@@ -12,8 +12,8 @@ import com.finsight.dto.SymbolResponse;
 import com.finsight.model.Symbol;
 import com.finsight.service.SymbolAlreadyExistsException;
 import com.finsight.service.SymbolNotFoundException;
-import com.finsight.service.SymbolEvolutionService;
 import com.finsight.service.SymbolService;
+import com.finsight.service.SymbolEvolutionService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -27,7 +27,8 @@ class SymbolControllerTest {
         when(symbolService.findAll()).thenReturn(List.of(
                 new Symbol(1L, "GOLD", "Gold", "France", "PA", "USD", "ETF", "FR0001")));
 
-        SymbolController controller = new SymbolController(symbolService);
+        SymbolEvolutionService symbolEvolutionService = mock(SymbolEvolutionService.class);
+        SymbolController controller = new SymbolController(symbolService, symbolEvolutionService);
 
         assertThat(controller.findAll()).singleElement().satisfies(symbol -> {
             assertThat(symbol.id()).isEqualTo(1L);
@@ -49,7 +50,8 @@ class SymbolControllerTest {
         Symbol created = new Symbol(42L, "AAPL", "Apple", "United States", "NASDAQ", "USD", "stock", "US0378331005");
         when(symbolService.create(request)).thenReturn(created);
 
-        SymbolController controller = new SymbolController(symbolService);
+        SymbolEvolutionService symbolEvolutionService = mock(SymbolEvolutionService.class);
+        SymbolController controller = new SymbolController(symbolService, symbolEvolutionService);
         ResponseEntity<SymbolResponse> response = controller.create(request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -67,7 +69,8 @@ class SymbolControllerTest {
         when(symbolService.create(request)).thenThrow(
                 new SymbolAlreadyExistsException("A symbol with code 'AAPL' already exists."));
 
-        SymbolController controller = new SymbolController(symbolService);
+        SymbolEvolutionService symbolEvolutionService = mock(SymbolEvolutionService.class);
+        SymbolController controller = new SymbolController(symbolService, symbolEvolutionService);
 
         assertThatThrownBy(() -> controller.create(request))
                 .isInstanceOf(SymbolAlreadyExistsException.class);
@@ -76,7 +79,8 @@ class SymbolControllerTest {
     @Test
     void deletesSymbolAndReturnsNoContent() {
         SymbolService symbolService = mock(SymbolService.class);
-        SymbolController controller = new SymbolController(symbolService);
+        SymbolEvolutionService symbolEvolutionService = mock(SymbolEvolutionService.class);
+        SymbolController controller = new SymbolController(symbolService, symbolEvolutionService);
 
         ResponseEntity<Void> response = controller.delete(42L);
 
@@ -89,7 +93,8 @@ class SymbolControllerTest {
     void propagatesSymbolNotFoundException() {
         SymbolService symbolService = mock(SymbolService.class);
         doThrow(new SymbolNotFoundException(404L)).when(symbolService).delete(404L);
-        SymbolController controller = new SymbolController(symbolService);
+        SymbolEvolutionService symbolEvolutionService = mock(SymbolEvolutionService.class);
+        SymbolController controller = new SymbolController(symbolService, symbolEvolutionService);
 
         assertThatThrownBy(() -> controller.delete(404L))
                 .isInstanceOf(SymbolNotFoundException.class);
