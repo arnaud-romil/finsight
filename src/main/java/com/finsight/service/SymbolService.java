@@ -25,6 +25,17 @@ public class SymbolService {
         return symbolRepository.findByIds(ids);
     }
 
+    public Symbol findById(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Symbol id must not be null.");
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException("Symbol id must be positive.");
+        }
+        return symbolRepository.findById(id)
+                .orElseThrow(() -> new SymbolNotFoundException(id));
+    }
+
     public Symbol create(CreateSymbolRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Symbol data is required.");

@@ -12,6 +12,7 @@ import com.finsight.dto.SymbolResponse;
 import com.finsight.model.Symbol;
 import com.finsight.service.SymbolAlreadyExistsException;
 import com.finsight.service.SymbolNotFoundException;
+import com.finsight.service.SymbolEvolutionService;
 import com.finsight.service.SymbolService;
 import java.util.List;
 import org.junit.jupiter.api.Test;

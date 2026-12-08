@@ -72,6 +72,38 @@ public class SymbolPriceRepository {
                 params.toArray());
     }
 
+    public List<SymbolPrice> findEvolutionSeries(Long symbolId, LocalDate startDate, LocalDate endDate) {
+        if (symbolId == null) {
+            throw new IllegalArgumentException("symbolId must not be null");
+        }
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException("startDate and endDate must not be null");
+        }
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("startDate must be before or equal to endDate");
+        }
+
+        String sql = "(SELECT sp.symbol_id, s.code AS symbol_code, sp.price_date, sp.adjusted_close "
+                + "FROM symbol_price sp JOIN symbol s ON s.id = sp.symbol_id "
+                + "WHERE sp.symbol_id = ? AND sp.price_date BETWEEN ? AND ? "
+                + "ORDER BY sp.price_date ASC) "
+                + "UNION ALL "
+                + "(SELECT sp.symbol_id, s.code AS symbol_code, sp.price_date, sp.adjusted_close "
+                + "FROM symbol_price sp JOIN symbol s ON s.id = sp.symbol_id "
+                + "WHERE sp.symbol_id = ? AND sp.price_date < ? "
+                + "ORDER BY sp.price_date DESC LIMIT 199) "
+                + "ORDER BY price_date ASC";
+
+        return jdbcTemplate.query(
+                sql,
+                (rs, rowNum) -> new SymbolPrice(
+                        rs.getLong("symbol_id"),
+                        rs.getString("symbol_code"),
+                        rs.getObject("price_date", LocalDate.class),
+                        rs.getBigDecimal("adjusted_close")),
+                symbolId, startDate, endDate, symbolId, startDate);
+    }
+
     public Optional<LocalDate> findLatestDateBySymbolId(Long symbolId) {
         if (symbolId == null) {
             throw new IllegalArgumentException("symbolId must not be null");
