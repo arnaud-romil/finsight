@@ -195,7 +195,8 @@ button:disabled {
 }
 
 .chart-card,
-.summary-card {
+.summary-card,
+.correlation-card {
     margin-top: 16px;
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -208,6 +209,59 @@ button:disabled {
 
 .summary-card {
     padding: 18px;
+}
+
+.correlation-card {
+    padding: 18px;
+}
+
+.correlation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.correlation-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 14px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.correlation-table th,
+.correlation-table td {
+    min-width: 82px;
+    text-align: center;
+}
+
+.correlation-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: rgba(16, 29, 45, .98);
+}
+
+.correlation-positive,
+.correlation-negative,
+.correlation-undefined {
+    font-variant-numeric: tabular-nums;
+}
+
+.correlation-positive {
+    background: rgba(110, 231, 195, .18);
+    color: #baf7df;
+}
+
+.correlation-negative {
+    background: rgba(251, 113, 133, .18);
+    color: #ffc1cb;
+}
+
+.correlation-undefined {
+    color: var(--muted);
 }
 
 .chart-header {
