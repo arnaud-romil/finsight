@@ -17,6 +17,8 @@ const elements = {
     legend: document.querySelector("#legend"),
     ignored: document.querySelector("#ignoredSymbols"),
     summaryBody: document.querySelector("#summaryBody"),
+    correlationHead: document.querySelector("#correlationHead"),
+    correlationBody: document.querySelector("#correlationBody"),
     importPricesButton: document.querySelector("#importPricesButton")
 };
 
@@ -152,6 +154,7 @@ function render(response) {
     renderLegend();
     renderIgnored(response.ignoredSymbolIds, response.series);
     renderSummary(response.series);
+    renderCorrelation(response.series, response.correlation);
 
     updateChartEmptyState(response.series.length);
     if (response.series.length === 0) return;
@@ -251,6 +254,55 @@ function renderSummary(series) {
       <td>${first && last ? `${change >= 0 ? "+" : ""}${change.toFixed(2)} %` : "—"}</td>`;
         elements.summaryBody.append(row);
     }
+}
+
+function renderCorrelation(series, correlation) {
+    elements.correlationHead.replaceChildren();
+    elements.correlationBody.replaceChildren();
+
+    if (!series.length || !correlation) {
+        elements.correlationHead.innerHTML = "";
+        elements.correlationBody.innerHTML = `<tr><td colspan="1" class="muted">Aucune donnée disponible pour cette période.</td></tr>`;
+        return;
+    }
+
+    const headerRow = document.createElement("tr");
+    headerRow.append(Object.assign(document.createElement("th"), { textContent: "Instrument" }));
+    series.forEach(item => {
+        const header = document.createElement("th");
+        header.textContent = item.symbolCode;
+        header.title = item.name;
+        headerRow.append(header);
+    });
+    elements.correlationHead.append(headerRow);
+
+    series.forEach((item, rowIndex) => {
+        const row = document.createElement("tr");
+        const label = document.createElement("th");
+        label.textContent = item.symbolCode;
+        label.title = item.name;
+        row.append(label);
+
+        series.forEach((_, columnIndex) => {
+            const cell = document.createElement("td");
+            const value = correlation.values[rowIndex]?.[columnIndex];
+            const count = correlation.observationCounts[rowIndex]?.[columnIndex];
+
+            if (value === null || value === undefined) {
+                cell.textContent = "—";
+                cell.className = "correlation-undefined";
+                cell.title = `${count} observation${count > 1 ? "s" : ""} commune${count > 1 ? "s" : ""}`;
+            } else {
+                const numericValue = Number(value);
+                cell.textContent = numericValue.toFixed(2);
+                cell.title = `${count} observations communes`;
+                cell.style.setProperty("--correlation-intensity", String(Math.abs(numericValue)));
+                cell.className = numericValue >= 0 ? "correlation-positive" : "correlation-negative";
+            }
+            row.append(cell);
+        });
+        elements.correlationBody.append(row);
+    });
 }
 
 function loadChartLibrary() {

@@ -85,6 +85,64 @@ class Base100ComparisonServiceTest {
         assertThat(response.ignoredSymbolIds()).containsExactly(1L);
     }
 
+    @Test
+    void calculatesPerfectPositiveAndNegativeCorrelation() {
+        LocalDate from = LocalDate.of(2026, 1, 1);
+        LocalDate to = LocalDate.of(2026, 1, 31);
+
+        when(symbolService.findByIds(List.of(1L, 2L))).thenReturn(List.of(symbol(1L, "A", "A"), symbol(2L, "B", "B")));
+        when(symbolPriceRepository.findBySymbolIdsAndDateBetween(List.of(1L, 2L), from, to)).thenReturn(List.of(
+                new SymbolPrice(1L, "A", LocalDate.of(2026, 1, 2), new BigDecimal("100")),
+                new SymbolPrice(1L, "A", LocalDate.of(2026, 1, 3), new BigDecimal("110")),
+                new SymbolPrice(1L, "A", LocalDate.of(2026, 1, 4), new BigDecimal("120")),
+                new SymbolPrice(2L, "B", LocalDate.of(2026, 1, 2), new BigDecimal("200")),
+                new SymbolPrice(2L, "B", LocalDate.of(2026, 1, 3), new BigDecimal("220")),
+                new SymbolPrice(2L, "B", LocalDate.of(2026, 1, 4), new BigDecimal("240"))));
+
+        Base100ComparisonResponse response = service().compare(List.of(1L, 2L), from, to);
+
+        assertThat(response.correlation().values().get(0).get(0)).isEqualTo(1.0);
+        assertThat(response.correlation().values().get(0).get(1)).isEqualTo(1.0);
+        assertThat(response.correlation().values().get(1).get(0)).isEqualTo(1.0);
+        assertThat(response.correlation().observationCounts().get(0).get(1)).isEqualTo(3);
+
+        when(symbolPriceRepository.findBySymbolIdsAndDateBetween(List.of(1L, 2L), from, to)).thenReturn(List.of(
+                new SymbolPrice(1L, "A", LocalDate.of(2026, 1, 2), new BigDecimal("100")),
+                new SymbolPrice(1L, "A", LocalDate.of(2026, 1, 3), new BigDecimal("110")),
+                new SymbolPrice(1L, "A", LocalDate.of(2026, 1, 4), new BigDecimal("120")),
+                new SymbolPrice(2L, "B", LocalDate.of(2026, 1, 2), new BigDecimal("240")),
+                new SymbolPrice(2L, "B", LocalDate.of(2026, 1, 3), new BigDecimal("220")),
+                new SymbolPrice(2L, "B", LocalDate.of(2026, 1, 4), new BigDecimal("200"))));
+
+        response = service().compare(List.of(1L, 2L), from, to);
+
+        assertThat(response.correlation().values().get(0).get(1)).isEqualTo(-1.0);
+    }
+
+    @Test
+    void usesCommonDatesAndRejectsConstantSeries() {
+        LocalDate from = LocalDate.of(2026, 1, 1);
+        LocalDate to = LocalDate.of(2026, 1, 31);
+
+        when(symbolService.findByIds(List.of(1L, 2L, 3L)))
+                .thenReturn(List.of(symbol(1L, "A", "A"), symbol(2L, "B", "B"), symbol(3L, "C", "C")));
+        when(symbolPriceRepository.findBySymbolIdsAndDateBetween(List.of(1L, 2L, 3L), from, to)).thenReturn(List.of(
+                new SymbolPrice(1L, "A", LocalDate.of(2026, 1, 2), new BigDecimal("100")),
+                new SymbolPrice(1L, "A", LocalDate.of(2026, 1, 3), new BigDecimal("110")),
+                new SymbolPrice(1L, "A", LocalDate.of(2026, 1, 5), new BigDecimal("120")),
+                new SymbolPrice(2L, "B", LocalDate.of(2026, 1, 2), new BigDecimal("100")),
+                new SymbolPrice(2L, "B", LocalDate.of(2026, 1, 3), new BigDecimal("100")),
+                new SymbolPrice(2L, "B", LocalDate.of(2026, 1, 5), new BigDecimal("100")),
+                new SymbolPrice(3L, "C", LocalDate.of(2026, 1, 3), new BigDecimal("50")),
+                new SymbolPrice(3L, "C", LocalDate.of(2026, 1, 5), new BigDecimal("75"))));
+
+        Base100ComparisonResponse response = service().compare(List.of(1L, 2L, 3L), from, to);
+
+        assertThat(response.correlation().observationCounts().get(0).get(2)).isEqualTo(2);
+        assertThat(response.correlation().values().get(0).get(1)).isNull();
+        assertThat(response.correlation().values().get(1).get(1)).isNull();
+    }
+
     private Base100ComparisonService service() {
         return new Base100ComparisonService(symbolService, symbolPriceRepository);
     }
