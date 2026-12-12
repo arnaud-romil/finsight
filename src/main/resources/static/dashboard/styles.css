@@ -430,7 +430,10 @@ td:first-child {
 }
 
 .action-cell {
-    text-align: right !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
 }
 
 .danger-button {
@@ -523,9 +526,84 @@ code {
     color: #cbd8ea;
 }
 
+.secondary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 10px;
+    background: transparent;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.hero-back {
+    height: 42px;
+}
+
+.evolution-controls {
+    grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) auto;
+}
+
+.evolution-summary {
+    margin-top: 16px;
+}
+
+.evolution-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.metric-card {
+    display: grid;
+    gap: 7px;
+    min-height: 88px;
+    align-content: center;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(9, 21, 36, .72);
+}
+
+.metric-card span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.metric-card strong {
+    font-size: 18px;
+}
+
+.positive-change {
+    color: var(--accent) !important;
+}
+
+.negative-change {
+    color: var(--danger) !important;
+}
+
+.legend-item {
+    border: 0;
+    height: auto;
+    padding: 0;
+    background: transparent;
+}
+
 @media (max-width: 900px) {
-    .controls {
+
+    .controls,
+    .evolution-controls {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .evolution-metrics {
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .symbol-control {
@@ -553,12 +631,26 @@ code {
         font-size: 12px;
     }
 
+    .hero {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .hero-back {
+        width: 100%;
+    }
+
     .management-toolbar {
         align-items: stretch;
         flex-direction: column;
     }
 
-    .controls {
+    .controls,
+    .evolution-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .evolution-metrics {
         grid-template-columns: 1fr;
     }
 
@@ -590,5 +682,10 @@ code {
     .dialog-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
+    }
+
+    .action-cell {
+        align-items: stretch;
+        flex-direction: column;
     }
 }

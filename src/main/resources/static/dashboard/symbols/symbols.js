@@ -71,7 +71,10 @@ function renderSymbols() {
             <td>${escapeHtml(symbol.currency)}</td>
             <td>${escapeHtml(symbol.type)}</td>
             <td><code>${escapeHtml(symbol.isin)}</code></td>
-            <td class="action-cell"><button class="danger-button" type="button" data-delete-id="${symbol.id}">Supprimer</button></td>`;
+            <td class="action-cell">
+                <a class="secondary-link" href="/dashboard/symbols/${symbol.id}/evolution">Évolution</a>
+                <button class="danger-button" type="button" data-delete-id="${symbol.id}">Supprimer</button>
+            </td>`;
         elements.body.append(row);
     }
 }
