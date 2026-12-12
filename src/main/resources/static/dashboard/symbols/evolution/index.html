@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FinSight — Évolution d’un instrument</title>
+    <link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body>
+    <nav class="app-nav" aria-label="Navigation principale">
+        <a class="brand" href="/dashboard/">FinSight</a>
+        <div class="nav-links">
+            <a class="active" href="/dashboard/symbols/">Instruments</a>
+            <a href="/dashboard/">Comparaison base 100</a>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Évolution historique</p>
+                <h1 id="symbolTitle">Chargement…</h1>
+                <p id="symbolSubtitle" class="subtitle">Cours ajusté et moyennes mobiles.</p>
+            </div>
+            <a class="secondary-link hero-back" href="/dashboard/symbols/">← Tous les instruments</a>
+        </header>
+
+        <section class="controls evolution-controls" aria-label="Période d’évolution">
+            <div class="control-group">
+                <label for="fromDate">Début</label>
+                <input id="fromDate" type="date">
+            </div>
+            <div class="control-group">
+                <label for="toDate">Fin</label>
+                <input id="toDate" type="date">
+            </div>
+            <button id="loadButton" class="primary-button" type="button">Afficher</button>
+        </section>
+
+        <div id="status" class="status" role="alert" aria-live="polite" hidden></div>
+
+        <section class="summary-card evolution-summary" aria-labelledby="summaryTitle">
+            <div class="chart-header">
+                <div>
+                    <p class="eyebrow">Synthèse</p>
+                    <h2 id="summaryTitle">Période sélectionnée</h2>
+                </div>
+                <span id="periodLabel" class="muted-count"></span>
+            </div>
+            <div id="metrics" class="evolution-metrics">
+                <article class="metric-card"><span>Premier cours</span><strong id="firstPrice">—</strong></article>
+                <article class="metric-card"><span>Dernier cours</span><strong id="lastPrice">—</strong></article>
+                <article class="metric-card"><span>Variation</span><strong id="priceChange">—</strong></article>
+                <article class="metric-card"><span>Points</span><strong id="pointCount">—</strong></article>
+            </div>
+        </section>
+
+        <section class="chart-card" aria-labelledby="chartTitle">
+            <div class="chart-header">
+                <div>
+                    <p class="eyebrow">Cours ajustés</p>
+                    <h2 id="chartTitle">Évolution et moyennes mobiles</h2>
+                </div>
+                <div id="legend" class="legend"></div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="evolutionChart" aria-label="Graphique du cours ajusté et des moyennes mobiles"></canvas>
+                <div id="chartEmpty" class="chart-empty" hidden>Aucune donnée disponible pour cette période.</div>
+            </div>
+        </section>
+
+        <section class="summary-card" aria-labelledby="pointsTitle">
+            <h2 id="pointsTitle">Derniers points</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Cours ajusté</th>
+                            <th>MA20</th>
+                            <th>MA50</th>
+                            <th>MA100</th>
+                            <th>MA200</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pointsBody">
+                        <tr>
+                            <td colspan="6" class="muted">Aucune donnée chargée.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/dashboard/symbols/evolution/evolution.js" defer></script>
+</body>
+
+</html>

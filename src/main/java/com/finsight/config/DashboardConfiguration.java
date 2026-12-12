@@ -13,5 +13,7 @@ public class DashboardConfiguration implements WebMvcConfigurer {
         registry.addViewController("/dashboard/").setViewName("forward:/dashboard/index.html");
         registry.addViewController("/dashboard/symbols").setViewName("forward:/dashboard/symbols/index.html");
         registry.addViewController("/dashboard/symbols/").setViewName("forward:/dashboard/symbols/index.html");
+        registry.addViewController("/dashboard/symbols/{id}/evolution")
+                .setViewName("forward:/dashboard/symbols/evolution/index.html");
     }
 }
