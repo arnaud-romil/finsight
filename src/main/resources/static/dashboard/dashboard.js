@@ -9,6 +9,7 @@ const elements = {
     selectionCount: document.querySelector("#selectionCount"),
     fromDate: document.querySelector("#fromDate"),
     toDate: document.querySelector("#toDate"),
+    quarterButtons: document.querySelector("#quarterButtons"),
     compareButton: document.querySelector("#compareButton"),
     reloadButton: document.querySelector("#reloadButton"),
     status: document.querySelector("#status"),
@@ -118,6 +119,43 @@ function validateRequest() {
     if (!elements.fromDate.value || !elements.toDate.value) throw new Error("Renseignez les deux dates.");
     if (elements.fromDate.value > elements.toDate.value) throw new Error("La date de début doit précéder la date de fin.");
 }
+
+function formatLocalDate(year, month, day) {
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function initializeQuarterButtons() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const todayValue = formatLocalDate(year, today.getMonth() + 1, today.getDate());
+
+    elements.quarterButtons.querySelectorAll("[data-quarter]").forEach(button => {
+        const quarter = Number(button.dataset.quarter);
+        const startMonth = (quarter - 1) * 3 + 1;
+        const endMonth = quarter * 3;
+        const from = formatLocalDate(year, startMonth, 1);
+        const endDay = new Date(year, endMonth, 0).getDate();
+        const calendarEnd = formatLocalDate(year, endMonth, endDay);
+        const to = calendarEnd > todayValue ? todayValue : calendarEnd;
+
+        button.disabled = from > todayValue;
+        button.dataset.from = from;
+        button.dataset.to = to;
+        button.title = button.disabled
+            ? "Ce trimestre n’a pas encore commencé."
+            : `Comparer du ${from} au ${to}`;
+        button.setAttribute("aria-label", `T${quarter} ${year}`);
+    });
+}
+
+elements.quarterButtons.addEventListener("click", event => {
+    const button = event.target.closest("[data-quarter]");
+    if (!button || button.disabled) return;
+
+    elements.fromDate.value = button.dataset.from;
+    elements.toDate.value = button.dataset.to;
+    compare();
+});
 
 async function compare() {
     try {
@@ -339,6 +377,8 @@ elements.symbolSearch.addEventListener("input", event => displaySymbolOptions(ev
 elements.compareButton.addEventListener("click", compare);
 elements.reloadButton.addEventListener("click", () => loadSymbols().then(() => compare()));
 elements.importPricesButton.addEventListener("click", importPrices);
+
+initializeQuarterButtons();
 
 loadChartLibrary()
     .then(loadSymbols)
