@@ -9,38 +9,46 @@ Minimal Spring Boot application built with Java 25 and Maven 3.10.0.
 
 Maven is provided by the Maven Wrapper.
 
-## Start PostgreSQL
+## Start the application
 
-Copy `.env.example` to `.env` and set a local database password. Docker Compose
-loads `.env` automatically:
+The application and PostgreSQL run together in Docker Compose. Compose keeps the
+existing `postgres` service and `postgres_data` named volume so an existing local
+database can be reused.
 
-```shell
-cp .env.example .env
-docker compose up -d
+Before the first start, ensure a local `.env` file exists with the **same**
+`DB_USERNAME` and `DB_PASSWORD` already used by your current database. Do not
+replace an existing `.env` with `.env.example` or change the credentials: a
+PostgreSQL volume retains its original database users, and changing Compose
+environment variables does not change those users or reset the volume. If this
+is a new installation with no existing database, copy `.env.example` to `.env`
+and replace the placeholder password with a locally generated value. Keep `.env`
+private; it is excluded from Git and Docker build context.
+
+On Windows PowerShell, build and start both services in the background with:
+
+```powershell
+docker compose up --build -d
 ```
 
-The database is available on `localhost:5432`. The Compose service stores data
-in a named Docker volume.
+Open the dashboard at <http://localhost:8080/dashboard/>. Flyway applies pending
+migrations when the application connects to the existing database. To use price
+imports, add your EODHD token to the local `.env` as `EODHD_API_TOKEN`; the app
+can start without it. Never commit the token.
 
-## Run the application
+To follow application logs when needed, run `docker compose logs -f app`.
 
-The Spring Boot process reads its connection settings from environment variables.
-Set the same credentials as in `.env` before starting the application:
+The PostgreSQL service remains available on `localhost:5432` for local tools.
 
-```shell
-export DB_USERNAME=application
-export DB_PASSWORD=change-me
-./mvnw spring-boot:run
+To stop the services while preserving the database and its data, use:
+
+```powershell
+docker compose down
 ```
-
-`DB_URL` is optional and defaults to
-`jdbc:postgresql://localhost:5432/applicationdb`. Flyway applies pending
-migrations at startup.
 
 ## Test
 
-```shell
-./mvnw clean verify
+```powershell
+.\mvnw.cmd clean verify
 ```
 
 Integration tests use Testcontainers to start an isolated PostgreSQL 17
@@ -87,16 +95,13 @@ Le dashboard permet de:
 
 Chaque instrument est normalisé indépendamment à 100 à son premier cours disponible dans la période. Les devises ne sont pas converties et les jours de cotation manquants ne sont pas interpolés.
 
-## Stop PostgreSQL
+## Stop the services
 
 Stop the service while preserving its data:
 
-```shell
+```powershell
 docker compose down
 ```
 
-To also delete the persisted database data:
-
-```shell
-docker compose down -v
-```
+Do not use `docker compose down -v` unless you explicitly intend to delete the
+persisted database volume and all its data.
